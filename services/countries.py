@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from urllib.parse import quote
 
 import httpx
 from fastapi import HTTPException
@@ -17,7 +18,7 @@ class CountryInfo:
 
 async def get_country_info(country_name: str) -> CountryInfo:
     logger.debug(f"Fetching country info for '{country_name}'")
-    url = REST_COUNTRIES_URL.format(name=country_name)
+    url = REST_COUNTRIES_URL.format(name=quote(country_name, safe=""))
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             resp = await client.get(
