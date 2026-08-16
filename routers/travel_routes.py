@@ -8,8 +8,6 @@ from services.weather import get_weather_summary
 
 router = APIRouter(prefix="/travel")
 
-ALL_TRUE_FLAGS = {"iscapital": True, "isweather": True, "iscurrency": True}
-
 
 async def _build_travel_info(
     country_from: str,
