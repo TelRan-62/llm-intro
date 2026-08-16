@@ -26,7 +26,7 @@ async def get_weather_summary(city: str) -> str:
             status_code=502, detail="Weather service is unreachable"
         ) from exc
 
-    if resp.status_code == 400:
+    if resp.status_code == 404:
         logger.warning(f"Weather data unavailable for '{city}'")
         raise HTTPException(
             status_code=400, detail=f"Weather data unavailable for '{city}'"

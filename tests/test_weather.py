@@ -64,7 +64,7 @@ async def test_get_weather_summary_happy_path(monkeypatch):
 
 
 async def test_get_weather_summary_city_not_found(monkeypatch):
-    _install_fake_client(monkeypatch, response=_FakeResponse({}, status_code=400))
+    _install_fake_client(monkeypatch, response=_FakeResponse({}, status_code=404))
 
     with pytest.raises(HTTPException) as exc_info:
         await get_weather_summary("Atlantis")
