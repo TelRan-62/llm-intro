@@ -26,7 +26,13 @@ async def get_exchange_rate(code_from: str, code_to: str) -> float:
             status_code=502, detail="Currency service is unreachable"
         ) from exc
 
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        logger.error(f"Currency service unreachable: {exc}")
+        raise HTTPException(
+            status_code=502, detail="Currency service is unreachable"
+        ) from exc
     data = resp.json()
 
     rates = data.get("rates", {})

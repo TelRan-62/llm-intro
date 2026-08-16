@@ -34,7 +34,13 @@ async def get_country_info(country_name: str) -> CountryInfo:
         raise HTTPException(
             status_code=400, detail=f"Country '{country_name}' not found"
         )
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        logger.error(f"Countries service unreachable: {exc}")
+        raise HTTPException(
+            status_code=502, detail="Countries service is unreachable"
+        ) from exc
 
     data = resp.json()
     try:

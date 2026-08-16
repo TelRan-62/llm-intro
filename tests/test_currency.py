@@ -82,3 +82,12 @@ async def test_get_exchange_rate_network_error(monkeypatch):
         await get_exchange_rate("USD", "UAH")
 
     assert exc_info.value.status_code == 502
+
+
+async def test_get_exchange_rate_upstream_http_error(monkeypatch):
+    _install_fake_client(monkeypatch, response=_FakeResponse({}, status_code=500))
+
+    with pytest.raises(HTTPException) as exc_info:
+        await get_exchange_rate("USD", "UAH")
+
+    assert exc_info.value.status_code == 502

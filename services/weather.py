@@ -31,7 +31,13 @@ async def get_weather_summary(city: str) -> str:
         raise HTTPException(
             status_code=400, detail=f"Weather data unavailable for '{city}'"
         )
-    resp.raise_for_status()
+    try:
+        resp.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        logger.error(f"Weather service unreachable: {exc}")
+        raise HTTPException(
+            status_code=502, detail="Weather service is unreachable"
+        ) from exc
 
     data = resp.json()
     temp = data['main']['temp']
