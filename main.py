@@ -12,11 +12,12 @@ from routers.travel_routes import router
 
 app = FastAPI()
 
-# Starlette runs the FIRST-registered middleware outermost: it must see the
-# FINAL response, so logging is added before (outside) the validation
-# middleware that can still rewrite the status code to 500.
-app.middleware("http")(logging_middleware)
+# Starlette's add_middleware() inserts at the front of the middleware list,
+# so the LAST-registered middleware ends up outermost and sees the final response.
+# We register validation first, then logging (last) so logging observes the
+# final response after validation has rewritten status codes or stripped fields.
 app.middleware("http")(travel_response_validation_middleware)
+app.middleware("http")(logging_middleware)
 
 
 @app.exception_handler(RequestValidationError)
