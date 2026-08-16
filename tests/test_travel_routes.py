@@ -122,3 +122,38 @@ def test_post_invalid_body_returns_422(client):
     response = client.post("/travel/info", json={"country_from": "Ukraine"})
 
     assert response.status_code == 422
+
+
+def test_get_with_query_params(client):
+    response = client.get(
+        "/travel/info", params={"country_from": "Ukraine", "country_to": "Germany"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["capital_to"] == "Berlin"
+    assert body["exchange_rate"] == 1.5
+
+
+def test_get_falls_back_to_cache(client):
+    cache.set_last_pair("Ukraine", "Germany")
+
+    response = client.get("/travel/info")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["country_from"] == "Ukraine"
+    assert body["country_to"] == "Germany"
+    assert body["capital_to"] == "Berlin"
+
+
+def test_get_without_params_and_empty_cache_returns_404(client):
+    response = client.get("/travel/info")
+
+    assert response.status_code == 404
+
+
+def test_get_with_only_one_param_returns_400(client):
+    response = client.get("/travel/info", params={"country_from": "Ukraine"})
+
+    assert response.status_code == 400
