@@ -14,6 +14,7 @@ load_dotenv()
 # untouched.
 os.environ.setdefault("WEATHER_API_KEY", "test-key")
 os.environ.setdefault("FIXER_API_KEY", "test-key")
+os.environ.setdefault("COUNTRY_API_KEY", "test-key")
 
 # Add the repo root to sys.path so imports work correctly
 repo_root = Path(__file__).parent.absolute()

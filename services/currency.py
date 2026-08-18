@@ -5,7 +5,7 @@ from fastapi import HTTPException
 
 from loggers.logger_req import logger
 
-FIXER_URL = "http://data.fixer.io/api/latest"
+FIXER_URL = "https://api.apilayer.com/fixer/convert"
 API_KEY = os.environ.get('FIXER_API_KEY')
 
 if not API_KEY:
@@ -18,7 +18,8 @@ async def get_exchange_rate(code_from: str, code_to: str) -> float:
         async with httpx.AsyncClient(timeout=10) as client:
             resp = await client.get(
                 FIXER_URL,
-                params={"access_key": API_KEY, "symbols": f"{code_from},{code_to}"},
+                params={"from": code_from, "to": code_to, "amount": 1},
+                headers={"apikey": API_KEY},
             )
     except httpx.RequestError as exc:
         logger.error(f"Currency service unreachable: {exc}")
@@ -35,12 +36,18 @@ async def get_exchange_rate(code_from: str, code_to: str) -> float:
         ) from exc
     data = resp.json()
 
-    rates = data.get("rates", {})
-    if not data.get("success", False) or code_from not in rates or code_to not in rates:
+    if not data.get("success", False):
         logger.warning(f"Exchange rate unavailable for {code_from}->{code_to}")
         raise HTTPException(
             status_code=400,
             detail=f"Exchange rate unavailable for {code_from}->{code_to}",
         )
 
-    return rates[code_to] / rates[code_from]
+    try:
+        return data["info"]["rate"]
+    except (KeyError, TypeError) as exc:
+        logger.error(f"Unexpected currency response for {code_from}->{code_to}: {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Exchange rate data incomplete for {code_from}->{code_to}",
+        ) from exc
